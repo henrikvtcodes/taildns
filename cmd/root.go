@@ -13,8 +13,9 @@ var (
 		Use:                   "taildns",
 		Short:                 "Automatically serve names from your Tailscale network",
 		Long:                  `TailDNS: a Tailscale integrated dns server that automatically serves names from your Tailnet`,
-		DisableFlagsInUseLine: true,
+		DisableFlagsInUseLine: false,
 		SilenceUsage:          true,
+
 		Run: func(cmd *cobra.Command, args []string) {
 			util.Logger.Debug().Msgf("(PRE-FORM) Overall root domain: %s", RootDomain)
 
@@ -43,11 +44,11 @@ var (
 )
 
 func newRootCmd() *cobra.Command {
-	rootCmd.PersistentFlags().StringVarP(&MachineRootDomain, "machine-root", "m", "", "The root domain for machine records (default <hostname>.ts.<root>")
+	rootCmd.PersistentFlags().StringVarP(&MachineRootDomain, "machine-root", "m", "m.tailnet.internal", "The root domain for machine records")
 	rootCmd.PersistentFlags().Uint32Var(&MachineTtl, "machine-ttl", 3600, "The TTL in seconds for machine records")
-	rootCmd.PersistentFlags().StringVarP(&CnameRootDomain, "cname-root", "c", "", "The root domain for cname records (defaults to the root domain)")
+	rootCmd.PersistentFlags().StringVarP(&CnameRootDomain, "cname-root", "c", "tailnet.internal", "The root domain for cname records")
 	rootCmd.PersistentFlags().Uint32Var(&CnameTtl, "cname-ttl", 900, "The TTL in seconds for cname records")
-	rootCmd.PersistentFlags().StringVarP(&RootDomain, "root", "r", "", "Default root domain")
+	rootCmd.PersistentFlags().StringVarP(&RootDomain, "root", "r", "tailnet.internal", "Default root domain")
 	rootCmd.PersistentFlags().StringVarP(&AuthKey, "authkey", "k", "", "Tailscale Auth Key - if provided, the Tailscale API will be used for record information")
 	rootCmd.PersistentFlags().StringSliceVarP(&ListenAddrPorts, "listen", "l", []string{"[::]:53", "0.0.0.0:53"}, "Listen addresses")
 	return rootCmd
