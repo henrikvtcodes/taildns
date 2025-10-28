@@ -17,14 +17,14 @@ var (
 
 func init() {
 	// https://github.com/rs/zerolog#leveled-logging
-	logLevel, err := zerolog.ParseLevel(os.Getenv("TUNGSTEN_LOG_LEVEL"))
+	logLevel, err := zerolog.ParseLevel(os.Getenv("TAILDNS_LOG_LEVEL"))
 	if err != nil {
 		// If the log level is not set or invalid, default to InfoLevel
 		logLevel = zerolog.WarnLevel
 	}
 	LogLevel = logLevel
 
-	format := os.Getenv("TUNGSTEN_LOG_FORMAT")
+	format := os.Getenv("TAILDNS_LOG_FORMAT")
 	switch strings.ToLower(format) {
 	case "json":
 		writer = os.Stdout

@@ -41,12 +41,19 @@ type Tailscale struct {
 	CNameEntries   map[string]CNameEntry
 }
 
+func NewTailscaleWatcher(authkey string) *Tailscale {
+	ts := new(Tailscale)
+	ts.authkey = authkey
+	ts.mu = sync.RWMutex{}
+	return ts
+}
+
 // Start connects the Tailscale plugin to a tailscale daemon and populates DNS Entries for nodes in the tailnet.
 // DNS Entries are automatically kept up to date with any node changes.
 //
 // If t.authkey is non-empty, this function uses that key to connect to the Tailnet using a tsnet server
 // instead of connecting to the local tailscaled instance.
-func (t *Tailscale) Start() error {
+func (t *Tailscale) Start(ctx context.Context) error {
 	if t.authkey != "" {
 		hostname := t.hostname
 		if t.hostname == "" {
@@ -73,15 +80,15 @@ func (t *Tailscale) Start() error {
 	}
 
 	util.Logger.Debug().Msg("TS Client Run: Watching IPN Bus")
-	go t.watchIPNBus()
+	go t.watchIPNBus(ctx)
 	return nil
 }
 
 // watchIPNBus watches the Tailscale IPN Bus and updates DNS Entries for any netmap update.
 // This function does not return. If it is unable to read from the IPN Bus, it will continue to retry.
-func (t *Tailscale) watchIPNBus() {
+func (t *Tailscale) watchIPNBus(ctx context.Context) {
 	for {
-		watcher, err := t.lc.WatchIPNBus(context.Background(), ipn.NotifyInitialNetMap|ipn.NotifyNoPrivateKeys)
+		watcher, err := t.lc.WatchIPNBus(ctx, ipn.NotifyInitialNetMap|ipn.NotifyNoPrivateKeys)
 		if err != nil {
 			util.Logger.Warn().Err(err).Msg("Tailscale IPN: Unable to read from Tailscale event bus, retrying in 1 minute")
 			time.Sleep(1 * time.Minute)
