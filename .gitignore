@@ -1,2 +1,4 @@
 taildns
 .idea
+.direnv
+.direnv/bin
