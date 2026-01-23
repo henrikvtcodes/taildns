@@ -2,3 +2,4 @@ taildns
 .idea
 .direnv
 .direnv/bin
+*etcd*
